@@ -109,6 +109,12 @@ void MainWindow::on_TaskButton_clicked()//Saves the inputs on the Create Task Pa
 
 void MainWindow::on_CreateTaskButton_clicked() // Home page button to go back
 {
+    ui->taskNameInput->clear();
+    ui->taskDescriptionInput->clear();
+    ui->taskCategoryInput->setCurrentIndex(0);
+    ui->TaskPriorityInput->setCurrentIndex(0);
+    ui->taskStatusInput->setCurrentIndex(0);
+    ui->taskDueDateInput->setDate(QDate::currentDate());
     ui->StackedWidget->setCurrentWidget(ui->TaskInputPage);
 }
 

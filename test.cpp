@@ -162,4 +162,5 @@ void runTests()
     cout << "\nAttempt to sort tasks from empty vector: Pass";
     TestCaseSaveAndLoad();
     cout << "\nAttempt to save/load tasks to/from a file: Pass";
+    cout << "\nTests have Passed";
 }
