@@ -8,11 +8,17 @@ CONFIG += c++17
 
 SOURCES += \
     main.cpp \
-    mainwindow.cpp
+    mainwindow.cpp \
+    taskmanagement.cpp \
+    taskstorage.cpp \
+    test.cpp
 
 HEADERS += \
     mainwindow.h \
-    task.h
+    task.h \
+    taskmanagement.h \
+    taskstorage.h \
+    test.h
 
 FORMS += \
     mainwindow.ui
