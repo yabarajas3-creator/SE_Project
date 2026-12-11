@@ -31,8 +31,10 @@ private:
     vector<Task> tasks;
 public:
     TaskManagement();
+    bool passTitle(const Task& task);
     bool createTask(Task newTask);
     bool removeTask(int index);
+    bool editTask(int index, Task newTask);
     void intoSortTasks(SortingOption& selected);
     const vector<Task>& getTasks() const;
     void setTasks(vector<Task> TSTasks);

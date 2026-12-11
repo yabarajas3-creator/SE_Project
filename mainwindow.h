@@ -40,14 +40,12 @@ private:
     TaskStorage taskStorage;
 
     int editIndex = -1;
-    void Create(Task);
-    void Edit(Task);
     void Sorting();
-    void RemoveFunction();
+    void clearInputs();
 
     void loadTasks();
     void viewTasks();
-    void saveTask();
+    bool saveTask();
     bool TestItemSelected();
 };
 #endif // MAINWINDOW_H

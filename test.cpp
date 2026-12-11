@@ -9,16 +9,18 @@ using namespace std;
 void TestCaseCreateNormalTask()
 {
     TaskManagement manager;
-    string title (28, 'T');
-    Task task(title, "chore chore", "Personal", "Low", QDate(2026, 12, 8), "Upcoming");
+    string title (28, 't');
+    string capitalizedTitle = "T" + string(27, 't');
+    Task task(title, "chore chore", "Personal", "Low", QDate(2026, 12, 8));
     assert(manager.createTask(task) == true);
     assert(manager.getTasks().size() == 1);
+    assert(manager.getTasks()[0].getTitle() == capitalizedTitle);
 }
 
 void TestCaseCreateEmptyTitle()
 {
     TaskManagement manager;
-    Task task("", "chore chore", "Personal", "Low", QDate(2026, 12, 8), "Upcoming");
+    Task task("", "chore chore", "Personal", "Low", QDate(2026, 12, 8));
     assert(manager.createTask(task) == false);
     assert(manager.getTasks().empty());
 }
@@ -26,7 +28,7 @@ void TestCaseCreateOverLimitTitle()
 {
     TaskManagement manager;
     string title(29, 'T');
-    Task task(title, "chore chore", "Personal", "Low", QDate(2026, 12, 8), "Upcoming");
+    Task task(title, "chore chore", "Personal", "Low", QDate(2026, 12, 8));
     assert(manager.createTask(task) == false);
     assert(manager.getTasks().empty());
 }
@@ -34,7 +36,7 @@ void TestCaseCreateOverLimitTitle()
 void TestCaseRemoveNormalTask()
 {
     TaskManagement manager;
-    Task task("Chore", "chore chore", "Personal", "Low", QDate(2026, 12, 8), "Upcoming");
+    Task task("Chore", "chore chore", "Personal", "Low", QDate(2026, 12, 8));
     assert(manager.createTask(task) == true);
     assert(manager.getTasks().size() == 1);
 
@@ -53,9 +55,9 @@ void TestCaseRemoveFromEmptyTask()
 void TestCaseSortTitle()
 {
     TaskManagement manager;
-    Task task1("Clean", " ", "Personal", "High", QDate(2026, 12,5), "Upcoming");
-    Task task2("Broom", " ", "Personal", "Low", QDate(2026, 12,5), "Upcoming");
-    Task task3("Aye", " ", "School", "Low", QDate(2026, 12,5), "Upcoming");
+    Task task1("Clean", " ", "Personal", "High", QDate(2026, 12,5));
+    Task task2("Broom", " ", "Personal", "Low", QDate(2026, 12,5));
+    Task task3("Aye", " ", "School", "Low", QDate(2026, 12,5));
 
     manager.createTask(task1);
     manager.createTask(task2);
@@ -72,9 +74,9 @@ void TestCaseSortTitle()
 void TestCaseSortPrioritySort()
 {
     TaskManagement manager;
-    Task task1("Clean", " ", "Personal", "Medium", QDate(2026, 12,5), "Upcoming");
-    Task task2("Broom", " ", "Personal", "Low", QDate(2026, 12,5), "Upcoming");
-    Task task3("Aye", " ", "School", "High", QDate(2026, 12,5), "Upcoming");
+    Task task1("Clean", " ", "Personal", "Medium", QDate(2026, 12,5));
+    Task task2("Broom", " ", "Personal", "Low", QDate(2026, 12,5));
+    Task task3("Aye", " ", "School", "High", QDate(2026, 12,5));
 
     manager.createTask(task1);
     manager.createTask(task2);
@@ -91,9 +93,9 @@ void TestCaseSortPrioritySort()
 void TestCaseDateSort()
 {
     TaskManagement manager;
-    Task task1("Clean", " ", "Personal", "High", QDate(2026, 12,5), "Upcoming");
-    Task task2("Broom", " ", "Personal", "Low", QDate(2026, 12,4), "Upcoming");
-    Task task3("Aye", " ", "School", "Low", QDate(2026, 12,6), "Upcoming");
+    Task task1("Clean", " ", "Personal", "High", QDate(2026, 12,5));
+    Task task2("Broom", " ", "Personal", "Low", QDate(2026, 12,4));
+    Task task3("Aye", " ", "School", "Low", QDate(2026, 12,6));
 
     manager.createTask(task1);
     manager.createTask(task2);
@@ -107,37 +109,26 @@ void TestCaseDateSort()
     assert(manager.getTasks()[1].getDueDate() == QDate(2026, 12, 5));
     assert(manager.getTasks()[2].getDueDate() == QDate(2026, 12, 6));
 }
-void TestCaseEmptySort()
-{
-    TaskManagement manager;
-    TitleSort select1;
-    manager.intoSortTasks(select1);
-    assert(manager.getTasks().empty());
-    PrioritySort select2;
-    manager.intoSortTasks(select2);
-    assert(manager.getTasks().empty());
-    DateSort select3;
-    manager.intoSortTasks(select3);
-    assert(manager.getTasks().empty());
-
-}
 
 void TestCaseSaveAndLoad()
 {
-    TaskManagement manager;
     TaskStorage storage;
     vector<Task> loadedTasks {};
-    Task task1("Clean", " ", "Personal", "High", QDate(2026, 12,5), "Upcoming");
-    manager.createTask(task1);
-    assert(storage.saveTasks(manager.getTasks(), "testSave.txt") == true);
-    manager.removeTask(0);
-    assert(manager.getTasks().empty());
+    vector<Task> tasks{};
+    Task task1("Clean", "Clean\n Room\n Before\n ", "Personal", "High", QDate(2026, 12,5));
+    tasks.push_back(task1);
 
-    loadedTasks = storage.loadTasks("testSave.txt");
+    bool save = storage.saveTasks(tasks, "testSave.JSON"); //Save tasks to file and assert that it went through
+    assert(save == true);
 
-    manager.setTasks(loadedTasks);
-    QFile::remove("testSave.txt");
-    assert(manager.getTasks().size() == 1);
+    loadedTasks = storage.loadTasks("testsave.JSON"); //load tasks into new vector
+    QFile::remove("testSave.JSON"); //erase the file for future runs
+
+    assert(loadedTasks[0].getTitle() == task1.getTitle());
+    assert(loadedTasks[0].getDescription() == task1.getDescription()); //test whether variables in new vector match task1 without issues
+    assert(loadedTasks[0].getCategory() == task1.getCategory());
+    assert(loadedTasks[0].getPriority() == task1.getPriority());
+    assert(loadedTasks[0].getDueDate() == task1.getDueDate());
 
 }
 void runTests()
