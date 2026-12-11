@@ -4,14 +4,25 @@
 
 
 TaskManagement::TaskManagement() {}
-bool TaskManagement::createTask(Task newTask)
+
+bool TaskManagement::passTitle(const Task& task)
 {
-    QString title = QString::fromStdString(newTask.getTitle());
+    QString title = QString::fromStdString(task.getTitle());
     if (title.trimmed().isEmpty())
     {
         return false;
     }
     else if (title.length() > 28)
+    {
+        return false;
+    }
+    return true;
+
+
+}
+bool TaskManagement::createTask(Task newTask)
+{
+    if(!passTitle(newTask))
     {
         return false;
     }
@@ -29,6 +40,20 @@ bool TaskManagement::removeTask(int Index)
     return true;
 }
 
+bool TaskManagement::editTask(int index, Task newTask)
+{
+    if(!passTitle(newTask))
+    {
+        return false;
+    }
+    else if (index < 0 || index >= tasks.size())
+    {
+        return false;
+    }
+    tasks[index] = newTask;
+    return true;
+
+}
 
 bool compareTitles(Task &a,Task &b) //Extracts two titles fromn two objects and compares them to plug into the sorting algorithm
 {

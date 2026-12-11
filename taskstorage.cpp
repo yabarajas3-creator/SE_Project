@@ -1,58 +1,66 @@
 #include "taskstorage.h"
 #include <fstream>
+#include <QJsonObject>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QSaveFile>
 
 TaskStorage::TaskStorage() {}
 bool TaskStorage::saveTasks(const vector<Task>& tasks, string fileName)
 {
-    fstream myFile;
-    myFile.open(fileName, ios::out);  // Writing each field of the object into the file
-    if (myFile.is_open())
+    QJsonArray tasksSaved;
+    ofstream myFile(fileName, ios::out);
+    if(myFile.is_open())
     {
         for (size_t i = 0; i < tasks.size(); i++)
         {
-            myFile << "Title: " << tasks[i].getTitle() << "\n";
-            myFile << "Description: " << tasks[i].getDescription() << "\n";
-            myFile << "Category: " << tasks[i].getCategory() << "\n";
-            myFile << "Priority: " << tasks[i].getPriority() << "\n";
-            myFile << "Due Date: " << tasks[i].getDueDate().toString("yyyy-MM-dd").toStdString() << "\n";
-            myFile << "Status: " << tasks[i].getStatus() << "\n";
-            myFile << "------------------------\n";
+            QJsonObject task
+            {
+                {"Title", QString::fromStdString(tasks[i].getTitle())},
+                {"Description", QString::fromStdString(tasks[i].getDescription())},
+                {"Category", QString::fromStdString(tasks[i].getCategory())},
+                {"Priority", QString::fromStdString(tasks[i].getPriority())},
+                {"Due Date", tasks[i].getDueDate().toString("yyyy-MM-dd")}
+            };
+            tasksSaved.append(task);
         }
+        QJsonDocument document(tasksSaved);
+        myFile << document.toJson().toStdString();
         myFile.close();
-        return true;
+        return !myFile.fail();
     }
     return false;
 }
-vector<Task> TaskStorage::loadTasks(string fileName)
+vector<Task> TaskStorage::loadTasks(string fileName) //Loads the tasks from the JSON file
 {
     vector<Task> TSTasks;
     fstream myFile;
-    myFile.open(fileName, ios::in);
+    myFile.open(fileName, ios::in); //open the file
     if (myFile.is_open())
     {
-        string title, description, category, priority, status, date, separator;
-        while (getline(myFile, title)) //While going through the entire file if it doesn't find any of the fields when it should, break it off.  It also reads in the data as it does this
+        string line, fileContents;
+        while (getline(myFile, line)) //Read in the entire file into a string
         {
-            if (!getline(myFile, description) ||
-                !getline(myFile, category) ||
-                !getline(myFile, priority) ||
-                !getline(myFile, date) ||
-                !getline(myFile, status) ||
-                !getline(myFile, separator))
-            {
-                break;
-            }
-            title = title.substr(7); //Clean up the fields we just took in
-            description = description.substr(13);
-            category = category.substr(10);
-            priority = priority.substr(10);
-            date = date.substr(10);
-            status = status.substr(8);
-
-            QDate DD = QDate::fromString(QString::fromStdString(date), "yyyy-MM-dd"); //Translates our date string into a QDate
-            Task loadedTask(title, description, category, priority, DD, status); //Combines the fields into a singular object
-            TSTasks.push_back(loadedTask); //Adds the object into the vector
-
+            fileContents += line + "\n";
+        }
+        myFile.close();
+        QByteArray data = QByteArray::fromStdString(fileContents); //Take that string and convert it to QByteArray
+        QJsonDocument document = QJsonDocument::fromJson(data); //use the fromJson to put our data into a json document to extract the contents cleanly
+        QJsonArray tasksSaved = document.array(); //create the array containing all of the tasks
+        if (document.isNull() || !document.isArray())
+        {
+            return TSTasks;
+        }
+        for (int i = 0; i < tasksSaved.size(); i++) //Now can extract each object and pass it into our vector
+        {
+            QJsonObject task = tasksSaved[i].toObject();
+            string title = task["Title"].toString().toStdString();
+            string description = task["Description"].toString().toStdString();
+            string category = task["Category"].toString().toStdString();
+            string priority = task["Priority"].toString().toStdString();
+            QDate dueDate = QDate::fromString(task["Due Date"].toString(), "yyyy-MM-dd");
+            Task newTask(title, description, category, priority, dueDate);
+            TSTasks.push_back(newTask);
         }
     }
     return TSTasks;

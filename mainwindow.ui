@@ -391,36 +391,11 @@
        <string>Enter task name</string>
       </property>
      </widget>
-     <widget class="QComboBox" name="taskStatusInput">
-      <property name="geometry">
-       <rect>
-        <x>10</x>
-        <y>480</y>
-        <width>231</width>
-        <height>51</height>
-       </rect>
-      </property>
-      <item>
-       <property name="text">
-        <string>Upcoming</string>
-       </property>
-      </item>
-      <item>
-       <property name="text">
-        <string>Completed</string>
-       </property>
-      </item>
-      <item>
-       <property name="text">
-        <string>Overdue</string>
-       </property>
-      </item>
-     </widget>
      <widget class="QDateEdit" name="taskDueDateInput">
       <property name="geometry">
        <rect>
-        <x>250</x>
-        <y>480</y>
+        <x>10</x>
+        <y>560</y>
         <width>261</width>
         <height>51</height>
        </rect>
@@ -469,8 +444,8 @@
      <widget class="QComboBox" name="TaskPriorityInput">
       <property name="geometry">
        <rect>
-        <x>250</x>
-        <y>400</y>
+        <x>10</x>
+        <y>480</y>
         <width>261</width>
         <height>51</height>
        </rect>
@@ -564,8 +539,8 @@
      <widget class="QLabel" name="priorityLabel">
       <property name="geometry">
        <rect>
-        <x>250</x>
-        <y>380</y>
+        <x>10</x>
+        <y>460</y>
         <width>49</width>
         <height>16</height>
        </rect>
@@ -574,24 +549,11 @@
        <string>Priority</string>
       </property>
      </widget>
-     <widget class="QLabel" name="statusLabel">
-      <property name="geometry">
-       <rect>
-        <x>10</x>
-        <y>460</y>
-        <width>49</width>
-        <height>16</height>
-       </rect>
-      </property>
-      <property name="text">
-       <string>Status</string>
-      </property>
-     </widget>
      <widget class="QLabel" name="dateLabel">
       <property name="geometry">
        <rect>
-        <x>250</x>
-        <y>460</y>
+        <x>10</x>
+        <y>540</y>
         <width>49</width>
         <height>16</height>
        </rect>
@@ -609,7 +571,7 @@
      <x>0</x>
      <y>0</y>
      <width>683</width>
-     <height>21</height>
+     <height>17</height>
     </rect>
    </property>
   </widget>

@@ -25,14 +25,16 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
-void MainWindow::saveTask()//Writes the task to the text File
+bool MainWindow::saveTask()//Writes the task to the text File
 {
-    string fileName = "all_Tasks.txt";
+    string fileName = "all_Tasks.json";
     bool saved = taskStorage.saveTasks(taskListControl.getTasks(), fileName);
     if (saved == false)
     {
         QMessageBox::warning(this, "Error", "Unable to save tasks.");
+        return false;
     }
+    return true;
 
 }
 void MainWindow::viewTasks() //Bring the tasks into the visible pane
@@ -42,10 +44,10 @@ void MainWindow::viewTasks() //Bring the tasks into the visible pane
     for (size_t i = 0; i < tasks.size(); i++)//Go through each task in the vector
     {
         QString title = QString::fromStdString(tasks[i].getTitle());  //Get the fields off each object
-        QString priority = QString::fromStdString(tasks[i].getPriority());
-        QString status = QString::fromStdString(tasks[i].getStatus());
+        QString priority = QString::fromStdString(tasks[i].getPriority()); 
         QString category = QString::fromStdString(tasks[i].getCategory());
         QString date = tasks[i].getDueDate().toString("MM/dd/yyyy");
+        QString status = QString::fromStdString(tasks[i].getStatus());
         QString display = title.leftJustified(30, ' ') + priority.leftJustified(15, ' ') + category.leftJustified(15, ' ') + status.leftJustified(15, ' ') + date; //Display the fields as one item inthe pane
         ui->taskListPane->addItem(display);
     }
@@ -53,7 +55,7 @@ void MainWindow::viewTasks() //Bring the tasks into the visible pane
 }
 void MainWindow::loadTasks() // Loads the tasks in the file to the vector
 {
-    string fileName = "all_Tasks.txt";
+    string fileName = "all_Tasks.json";
     vector<Task> loadedTasks = taskStorage.loadTasks(fileName);
     taskListControl.setTasks(loadedTasks);
 
@@ -90,35 +92,43 @@ void MainWindow::on_TaskButton_clicked()//Saves the inputs on the Create Task Pa
     QString description = ui->taskDescriptionInput->toPlainText();
     QString category = ui->taskCategoryInput->currentText();
     QString priority = ui->TaskPriorityInput->currentText();
-    QString status = ui->taskStatusInput->currentText();
     QDate dueDate = ui->taskDueDateInput->date();
+    vector<Task> previousTaskList = taskListControl.getTasks(); // have in case of issues with saving
 
-    Task newTask(title.toStdString(), description.toStdString(), category.toStdString(), priority.toStdString(), dueDate, status.toStdString()); //Take all the inputs and add it as an object to the vector
-    if(!taskListControl.createTask(newTask)) //Makes Sure the Title page is filled
+    Task newTask(title.toStdString(), description.toStdString(), category.toStdString(), priority.toStdString(), dueDate); //Take all the inputs and add it as an object to the vector
+    bool pass;
+    if(editIndex == -1) //Conditions to decide whether to use edit or create task feature
+    {
+        pass = taskListControl.createTask(newTask);
+    }
+    else
+    {
+        pass = taskListControl.editTask(editIndex, newTask);
+    }
+    if(!pass) //If the title didn't pass the conditions meaning the function returned false
     {
         QMessageBox::warning(this, "Invalid Task", "Task must be between 1 to 28 characters");
         return;
     }
+    editIndex = -1;
 
-    saveTask(); //Write the new task to the file
+    if(!saveTask()) //Write the new task to the file and return if file wasn't able to save and undo any changes
+    {
+        taskListControl.setTasks(previousTaskList);
+        QMessageBox::warning(this, "Error",  "Issue saving task");
+        return;
+    }
     viewTasks(); //Update the tasks pane
     QMessageBox::information(this, "Success", "Task has been saved"); //Confirmation that the task has been created
     ui->StackedWidget->setCurrentWidget(ui->HomePage);
 }
 
-
-void MainWindow::on_CreateTaskButton_clicked() // Home page button to go back
+void MainWindow::on_CreateTaskButton_clicked() // Home page button to go to task input page
 {
-    ui->taskNameInput->clear();
-    ui->taskDescriptionInput->clear();
-    ui->taskCategoryInput->setCurrentIndex(0);
-    ui->TaskPriorityInput->setCurrentIndex(0);
-    ui->taskStatusInput->setCurrentIndex(0);
-    ui->taskDueDateInput->setDate(QDate::currentDate());
+    editIndex = -1;
+    clearInputs();
     ui->StackedWidget->setCurrentWidget(ui->TaskInputPage);
 }
-
-
 
 void MainWindow::on_EditButton_clicked() //Home page edit button to go to task page
 {
@@ -132,31 +142,26 @@ void MainWindow::on_EditButton_clicked() //Home page edit button to go to task p
     ui->taskDescriptionInput->setPlainText(QString::fromStdString(tasks[editIndex].getDescription()));
     ui->taskCategoryInput->setCurrentText(QString::fromStdString(tasks[editIndex].getCategory()));
     ui->TaskPriorityInput->setCurrentText(QString::fromStdString(tasks[editIndex].getPriority()));
-    ui->taskStatusInput->setCurrentText(QString::fromStdString(tasks[editIndex].getStatus()));
     ui->taskDueDateInput->setDate(tasks[editIndex].getDueDate());
-    RemoveFunction();
 
     ui->StackedWidget->setCurrentWidget(ui->TaskInputPage);
 }
-void MainWindow::on_RemoveTaskButton_clicked()
+void MainWindow::on_RemoveTaskButton_clicked() //Removes a task
 {
-    RemoveFunction();
-}
-void MainWindow::RemoveFunction()
-{
-    if (TestItemSelected() == false)
+    if (TestItemSelected() == false) //Ensures a task was selected
     {
         return;
     }
-    taskListControl.removeTask(editIndex);
-    saveTask();
-    viewTasks();
-    ui->StackedWidget->setCurrentWidget(ui->HomePage);
+    taskListControl.removeTask(editIndex); //Removes the function from the vector
+    saveTask();                             //Saves the updated vector to the list
+    viewTasks();                            //Displays the task list pane with the updated file
+    ui->StackedWidget->setCurrentWidget(ui->HomePage); //Back to homepage
 }
-void MainWindow::on_TaskDetailsButton_clicked()
+
+void MainWindow::on_TaskDetailsButton_clicked() //Displays the selected task information in a read only way
 {
     const vector<Task>& tasks = taskListControl.getTasks();
-    if (TestItemSelected() == false)
+    if (TestItemSelected() == false)  //Ensures a task was selected
     {
         return;
     }
@@ -169,25 +174,19 @@ void MainWindow::on_TaskDetailsButton_clicked()
     ui->selectedTaskDate->setText(tasks[editIndex].getDueDate().toString("MM/dd/yyyy"));
     ui->StackedWidget->setCurrentWidget(ui->TaskDetailsPage);
 }
-void MainWindow::on_BackButton_clicked()
+void MainWindow::on_BackButton_clicked() //back button on task input page
 {
+    editIndex = -1;
     ui->StackedWidget->setCurrentWidget(ui->HomePage);
-
 }
-void MainWindow::on_BackButton_2_clicked()
+void MainWindow::on_BackButton_2_clicked() //Back button on the task details page
 {
-
-    ui->taskNameInput->clear();
-    ui->taskDescriptionInput->clear();
-    ui->taskCategoryInput->setCurrentIndex(0);
-    ui->TaskPriorityInput->setCurrentIndex(0);
-    ui->taskStatusInput->setCurrentIndex(0);
-    ui->taskDueDateInput->setDate(QDate::currentDate());
-
-    ui->StackedWidget->setCurrentWidget(ui->TaskDetailsPage);
+    clearInputs();
+    editIndex = -1;
+    ui->StackedWidget->setCurrentWidget(ui->HomePage);
 }
 
-bool MainWindow::TestItemSelected()
+bool MainWindow::TestItemSelected() //Test to ensure an Item is selected
 {
     if (ui->taskListPane->selectedItems().isEmpty())
     {
@@ -195,11 +194,18 @@ bool MainWindow::TestItemSelected()
         QMessageBox::warning(this, "Warning", "Select a task first.");
         return false;
     }
-    editIndex = ui->taskListPane->row(ui->taskListPane->selectedItems().first());
+    editIndex = ui->taskListPane->row(ui->taskListPane->selectedItems().first()); //retrieves the selected task's index
     return true;
 }
 
-
+void MainWindow::clearInputs() // Clears data in boxes
+{
+    ui->taskNameInput->clear();
+    ui->taskDescriptionInput->clear();
+    ui->taskCategoryInput->setCurrentIndex(0);
+    ui->TaskPriorityInput->setCurrentIndex(0);
+    ui->taskDueDateInput->setDate(QDate::currentDate());
+}
 
 
 void MainWindow::on_SortTasks_activated()
